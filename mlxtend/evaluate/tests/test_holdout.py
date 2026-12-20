@@ -5,6 +5,7 @@
 # License: BSD 3 clause
 
 import numpy as np
+import pytest
 from packaging.version import Version
 from sklearn import __version__ as sklearn_version
 from sklearn.model_selection import GridSearchCV
@@ -28,164 +29,62 @@ def test_randomholdoutsplit_default_iter():
 
     expect_train_ind = np.array(
         [
-            60,
-            16,
-            88,
-            130,
-            6,
-            149,
-            7,
-            139,
-            83,
-            4,
-            147,
-            111,
-            108,
-            11,
-            44,
-            36,
-            31,
-            35,
-            40,
-            119,
-            107,
-            24,
-            103,
-            87,
-            10,
-            82,
-            29,
-            106,
-            104,
-            90,
-            118,
-            132,
-            129,
-            84,
-            85,
-            43,
-            74,
-            94,
-            73,
-            62,
-            69,
-            133,
-            52,
-            23,
-            1,
-            134,
-            96,
-            14,
-            50,
-            128,
-            8,
-            140,
-            0,
-            18,
-            55,
-            67,
-            75,
-            120,
-            78,
-            141,
-            126,
-            15,
-            5,
-            109,
-            102,
-            114,
-            3,
-            142,
-            26,
-            79,
-            71,
-            136,
-            137,
-            21,
-            48,
-            47,
-            70,
-            92,
-            124,
-            53,
-            121,
-            131,
-            54,
-            59,
-            81,
-            98,
-            49,
-            30,
-            99,
-            51,
-            112,
-            113,
-            27,
-            46,
-            97,
-            123,
-            89,
-            145,
-            95,
-            13,
-            58,
-            41,
-            12,
-            20,
-            148,
+            114, 136, 53, 19, 38, 110, 23, 9, 86, 91,
+            89, 79, 101, 65, 115, 41, 124, 95, 21, 11,
+            103, 74, 122, 118, 44, 51, 81, 149, 12, 129,
+            56, 50, 25, 128, 146, 43, 1, 71, 54, 100,
+            14, 6, 80, 26, 70, 139, 30, 108, 15, 18,
+            77, 22, 10, 58, 107, 75, 64, 69, 3, 40,
+            76, 134, 34, 27, 94, 85, 97, 102, 52, 92,
+            99, 105, 7, 48, 61, 120, 137, 125, 147, 39,
+            84, 2, 67, 55, 49, 68, 140, 78, 144, 111,
+            32, 73, 47, 148, 113, 96, 57, 123, 106, 83,
+            17, 98, 66, 126, 109,
         ]
     )
     expect_valid_ind = np.array(
         [
-            72,
-            125,
-            80,
-            86,
-            117,
-            17,
-            33,
-            68,
-            2,
-            28,
-            122,
-            19,
-            116,
-            22,
-            91,
-            9,
-            146,
-            101,
-            38,
-            39,
-            37,
-            42,
-            25,
-            65,
-            32,
-            56,
-            115,
-            34,
-            76,
-            143,
-            144,
-            100,
-            138,
-            57,
-            93,
-            61,
-            127,
-            77,
-            110,
-            45,
-            135,
-            64,
-            66,
-            105,
-            63,
+            72, 112, 132, 88, 37, 138, 87, 42, 8, 90,
+            141, 33, 59, 116, 135, 104, 36, 13, 63, 45,
+            28, 133, 24, 127, 46, 20, 31, 121, 117, 4,
+            130, 119, 29, 0, 62, 93, 131, 5, 16, 82,
+            60, 35, 143, 145, 142,
         ]
     )
     assert (train_ind == expect_train_ind).all()
     assert (valid_ind == expect_valid_ind).all()
+
+
+def test_randomholdoutsplit_stratify_false_continuous_target():
+    X_reg = np.zeros((40, 4))
+    y_reg = np.arange(40, dtype=float) + 0.1
+    splitter = RandomHoldoutSplit(
+        valid_size=0.25, random_seed=0, stratify=False
+    )
+    train_ind, valid_ind = next(splitter.split(X_reg, y_reg))
+    assert len(train_ind) == 30
+    assert len(valid_ind) == 10
+    assert sorted(np.concatenate([train_ind, valid_ind])) == list(range(40))
+
+
+def test_randomholdoutsplit_stratify_true():
+    splitter = RandomHoldoutSplit(
+        valid_size=0.3, random_seed=123, stratify=True
+    )
+    _, valid_ind = next(splitter.split(X, y))
+    # Iris has 50 samples per class, so a stratified 30% split
+    # holds out 15 samples from each class.
+    assert [int((y[valid_ind] == label).sum()) for label in (0, 1, 2)] == [
+        15,
+        15,
+        15,
+    ]
+
+
+def test_randomholdoutsplit_stratify_true_requires_y():
+    splitter = RandomHoldoutSplit(valid_size=0.25, stratify=True)
+    with pytest.raises(ValueError, match="stratify=True requires y"):
+        next(splitter.split(X, None))
 
 
 def test_randomholdoutsplit_in_sfs():

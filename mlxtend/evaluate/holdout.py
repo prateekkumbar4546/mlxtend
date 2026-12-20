@@ -66,26 +66,17 @@ class RandomHoldoutSplit(object):
         valid_index : ndarray
             The validation set indices for that split.
         """
+        if self.stratify and y is None:
+            raise ValueError("stratify=True requires y to be provided")
         ind = np.arange(X.shape[0])
-        if self.stratify:
-            train_index, valid_index, _, _ = train_test_split(
-                ind,
-                y,
-                test_size=self.valid_size,
-                shuffle=True,
-                stratify=y,
-                random_state=self.random_seed,
-            )
-
-        else:
-            train_index, valid_index, _, _ = train_test_split(
-                ind,
-                y,
-                test_size=self.valid_size,
-                shuffle=True,
-                stratify=y,
-                random_state=self.random_seed,
-            )
+        train_index, valid_index, _, _ = train_test_split(
+            ind,
+            y,
+            test_size=self.valid_size,
+            shuffle=True,
+            stratify=y if self.stratify else None,
+            random_state=self.random_seed,
+        )
 
         for i in range(1):
             yield train_index, valid_index
