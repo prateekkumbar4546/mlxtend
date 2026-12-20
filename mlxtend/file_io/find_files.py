@@ -60,7 +60,11 @@ def find_files(
 
     if recursive:
         for par, nxt, fnames in os.walk(path):
+            if ignore_invisible:
+                nxt[:] = [d for d in nxt if not d.startswith(".")]
             for f in fnames:
+                if ignore_invisible and f.startswith("."):
+                    continue
                 fn = check_file(f, par)
                 if fn:
                     results.append(fn)

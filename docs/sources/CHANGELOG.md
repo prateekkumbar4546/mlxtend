@@ -17,6 +17,8 @@ The CHANGELOG for the current development version is available at
 
 ##### Changes
 
+- Fixed `find_filegroups` so an unrestricted (`None`) secondary extension matches files, literal basenames such as `cash$` are preserved with the default `rstrip`, and multi-character `rstrip` suffixes are stripped literally. `find_files` with `recursive=True` now also honours `ignore_invisible` ([#1283](https://github.com/rasbt/mlxtend/issues/1283)).
+
 - Fixed `tokenizer_words_and_emoticons` joining the first emoticon to the final word when the input ends in a word ([#1206](https://github.com/rasbt/mlxtend/issues/1206) via [Afloat16](https://github.com/Afloat16)).
 
 - `mcnemar` now returns a p-value of 1.0 when the two models have no discordant pairs (b + c == 0). Previously, the default chi-squared test divided by zero and reported `p = 0.0` (or `nan` with `corrected=False`) in this case ([#1202](https://github.com/rasbt/mlxtend/issues/1202) via [MohammadHijjawi97](https://github.com/MohammadHijjawi97))

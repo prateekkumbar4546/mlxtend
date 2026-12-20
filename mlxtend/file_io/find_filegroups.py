@@ -7,9 +7,8 @@
 # License: BSD 3 clause
 
 import os
-import re
 
-from . import find_files
+from .find_files import find_files
 
 
 def find_filegroups(
@@ -89,10 +88,15 @@ def find_filegroups(
         for i in range(1, n)
     ]
 
+    def strip_suffix(basename):
+        if rstrip and basename.endswith(rstrip):
+            return basename[: -len(rstrip)]
+        return basename
+
     groups = {}
     for f in base:
         basename = os.path.splitext(os.path.basename(f))[0]
-        basename = re.sub(r"\%s$" % rstrip, "", basename)
+        basename = strip_suffix(basename)
         groups[basename] = [f]
 
     # groups = {os.path.splitext(os.path.basename(f))[0].rstrip(rstrip):[f]
@@ -101,9 +105,9 @@ def find_filegroups(
     for idx, r in enumerate(rest):
         for f in r:
             basename, ext = os.path.splitext(os.path.basename(f))
-            basename = re.sub(r"\%s$" % rstrip, "", basename)
+            basename = strip_suffix(basename)
             try:
-                if extensions[idx + 1] == "" or ext == extensions[idx + 1]:
+                if extensions[idx + 1] in ("", None) or ext == extensions[idx + 1]:
                     groups[basename].append(f)
             except KeyError:
                 pass
